@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings | {{ username }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #e0e0e0; min-height: 100vh; }
+        .navbar-dark { background: #0f3460 !important; border-bottom: 3px solid #00d4ff; }
+        .card-user { background: linear-gradient(135deg, #16213e 0%, #1e2d4a 100%); border: 2px solid #0f3460; border-radius: 10px; }
+        .logout-btn { background: #ff4757; color: white; padding: 8px 16px; border-radius: 5px; text-decoration: none; font-weight: 600; }
+        .logout-btn:hover { color: white; background: #ff3838; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand"><i class="fas fa-user"></i> {{ username }}</span>
+            <div>
+                <a href="{{ url_for('user_dashboard') }}" class="me-3 text-light"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="{{ url_for('user_profile') }}" class="me-3 text-light"><i class="fas fa-id-card"></i> Profile</a>
+                <a href="{{ url_for('user_logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container py-5">
+        <h2 class="mb-4" style="color: #00d4ff;"><i class="fas fa-cog"></i> Settings</h2>
+        <div class="card card-user p-4">
+            <p><strong>Account:</strong> {{ username }}</p>
+            <p class="text-muted small mb-0">Settings page. All your activity on the site is visible to the administrator.</p>
+        </div>
+    </div>
+</body>
+</html>

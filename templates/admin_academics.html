@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academics | Admin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <script>
+          alert({{ messages[0]|tojson }});
+        </script>
+      {% endif %}
+    {% endwith %}
+    
+</head>
+<body class="theme-classic">
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-shield-alt"></i> Security Audit Dashboard
+            </a>
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="me-3 text-light"><i class="fas fa-chart-line"></i> Dashboard</a>
+                <a href="{{ url_for('admin_user_activity') }}" class="me-3 text-light"><i class="fas fa-user-clock"></i> User Activity</a>
+                <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="mb-3">
+            <h2><i class="fas fa-university"></i> Academics Management</h2>
+            <p class="text-muted">Record attendance, add marks, and release results.</p>
+        </div>
+
+        <!-- Students -->
+        <div class="card card-dark p-3 mb-4">
+            <h5 class="mb-3"><i class="fas fa-users"></i> Students</h5>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Name</th>
+                            <th>Dept</th>
+                            <th>Year</th>
+                            <th>Section</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td>{{ s['username'] }}</td>
+                            <td>{{ s['full_name'] }}</td>
+                            <td>{{ s['department'] }}</td>
+                            <td>{{ s['year'] }}</td>
+                            <td>{{ s['section'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <!-- Attendance Form -->
+            <div class="col-md-6">
+                <div class="card card-dark p-3 h-100">
+                    <h5 class="mb-3"><i class="fas fa-calendar-check"></i> Add Attendance</h5>
+                    <form method="post" action="{{ url_for('admin_add_attendance') }}" class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label">Username</label>
+                            <input class="form-control form-control-sm" name="username" placeholder="bharath" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date</label>
+                            <input class="form-control form-control-sm" type="date" name="date">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <select class="form-select form-select-sm" name="status">
+                                <option value="P">Present</option>
+                                <option value="A">Absent</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-success btn-sm" type="submit"><i class="fas fa-plus"></i> Save</button>
+                        </div>
+                    </form>
+                    <hr />
+                    <h6 class="mb-2">Recent</h6>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for a in attendance %}
+                                <tr>
+                                    <td>{{ a['username'] }}</td>
+                                    <td>{{ a['date'] }}</td>
+                                    <td>{{ a['status'] }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Marks Form -->
+            <div class="col-md-6">
+                <div class="card card-dark p-3 h-100">
+                    <h5 class="mb-3"><i class="fas fa-book-open"></i> Add Marks</h5>
+                    <form method="post" action="{{ url_for('admin_add_marks') }}" class="row g-2">
+                        <div class="col-md-3">
+                            <label class="form-label">Username</label>
+                            <input class="form-control form-control-sm" name="username" placeholder="bharath" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Semester</label>
+                            <input class=" baseline form-control form-control-sm" name="semester" type="number" min="1" value="6" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Subject</label>
+                            <input class="form-control form-control-sm" name="subject" placeholder="DBMS" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Marks/Max</label>
+                            <div class="input-group input-group-sm">
+                                <input class="form-control" name="marks" type="number" min="0" value="80" required>
+                                <span class="input-group-text">/</span>
+                                <input class="form-control" name="max_marks" type="number" min="1" value="100" required>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-success btn-sm" type="submit"><i class="fas fa-plus"></i> Save</button>
+                        </div>
+                    </form>
+                    <hr />
+                    <h6 class="mb-2">Recent</h6>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover table-sm">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Sem</th>
+                                    <th>Subject</th>
+                                    <th>Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in marks_rows %}
+                                <tr>
+                                    <td>{{ m['username'] }}</td>
+                                    <td>{{ m['semester'] }}</td>
+                                    <td>{{ m['subject'] }}</td>
+                                    <td>{{ m['marks'] }}/{{ m['max_marks'] }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Form -->
+        <div class="card card-dark p-3 mt-4">
+            <h5 class="mb-3"><i class="fas fa-flag-checkered"></i> Release Results</h5>
+            <form method="post" action="{{ url_for('admin_release_results') }}" class="row g-2">
+                <div class="col-md-4">
+                    <label class="form-label">Username</label>
+                    <input class="form-control form-control-sm" name="username" placeholder="bharath" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Semester</label>
+                    <input class="form-control form-control-sm" name="semester" type="number" min="1" value="6" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select class="form-select form-select-sm" name="status">
+                        <option value="PASSED">PASSED</option>
+                        <option value="FAILED">FAILED</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-success btn-sm" type="submit"><i class="fas fa-upload"></i> Publish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

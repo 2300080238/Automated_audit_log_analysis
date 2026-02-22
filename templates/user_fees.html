@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fees | {{ username }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="theme-classic">
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('user_dashboard') }}"><i class="fas fa-arrow-left"></i> Back</a>
+            <div>
+                <span class="me-3"><i class="fas fa-user"></i> {{ username }}</span>
+                <a href="{{ url_for('user_logout') }}" class="btn btn-danger btn-sm">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <h2 class="mb-2 text-accent">Fee Payment</h2>
+        <p class="text-muted">Semester {{ semester }}</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="alert alert-info">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card card-user p-4">
+                    <h5 class="mb-3"><i class="fas fa-file-invoice-dollar text-warning"></i> Tuition Details</h5>
+                    <ul class="list-unstyled mb-3">
+                        <li class="mb-1">Base Tuition: ₹{{ tuition_amount }}</li>
+                        <li class="mb-1">Other Charges: ₹0</li>
+                        <li class="mb-1">Total Due: <strong>₹{{ tuition_amount }}</strong></li>
+                    </ul>
+                    {% if fee and fee['status'] == 'PAID' %}
+                        <div class="alert alert-success">Fees already paid on {{ fee['paid_at'].split('T')[0] if fee['paid_at'] else 'date unavailable' }}.</div>
+                    {% else %}
+                        <form method="POST">
+                            <button type="submit" class="btn btn-success"><i class="fas fa-check-circle"></i> Mark as Paid</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

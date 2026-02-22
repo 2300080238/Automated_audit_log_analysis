@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+    <noscript>
+        <style>.js-only{display:none}</style>
+    </noscript>
+</head>
+<body class="theme-classic d-flex align-items-center">
+    <div class="container">
+        <div class="hero">
+            <h1 class="display-5 title text-accent mb-3"><i class="fas fa-university"></i> College Portal</h1>
+            <p class="lead text-muted mb-4">Access your student dashboard, courses, attendance, marks and more. Faculty can manage academics and review activity logs.</p>
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-4"><i class="fas fa-sign-in-alt"></i> Login</a>
+        </div>
+    </div>
+</body>
+</html>

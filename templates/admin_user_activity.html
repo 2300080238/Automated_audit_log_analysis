@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Activity Monitor | Admin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+        .navbar-dark {
+            background: #0f3460 !important;
+            border-bottom: 3px solid #00d4ff;
+        }
+        .card-dark {
+            background: linear-gradient(135deg, #16213e 0%, #1e2d4a 100%);
+            border: 2px solid #0f3460;
+            border-radius: 10px;
+        }
+        .table-dark {
+            background: transparent;
+            border-color: #0f3460;
+        }
+        .table-dark thead th {
+            background: #0f3460;
+            border-color: #0f3460;
+            color: #00d4ff;
+            font-weight: 600;
+        }
+        .table-dark tbody td {
+            border-color: #0f3460;
+            color: #ccc;
+        }
+        .badge-user {
+            background: #9b59b6;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .logout-btn {
+            background: #ff4757;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .logout-btn:hover {
+            color: white;
+            background: #ff3838;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="fas fa-shield-alt"></i> Security Audit Dashboard
+            </a>
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="me-3 text-light"><i class="fas fa-chart-line"></i> Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="mb-3">
+            <h2><i class="fas fa-user-clock"></i> User Activity Monitor</h2>
+            <p class="text-muted">Monitor everything users (bharath, chandru) are doing on the website.</p>
+        </div>
+
+        <!-- Filter Form -->
+        <div class="card card-dark p-3 mb-4">
+            <form method="get" action="{{ url_for('admin_user_activity') }}" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label text-light">Filter by User</label>
+                    <select name="user" class="form-select form-select-sm">
+                        <option value="">All Users</option>
+                        {% for u in user_list %}
+                        <option value="{{ u }}" {% if request.args.get('user') == u %}selected{% endif %}>{{ u }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="fas fa-filter"></i> Apply Filter
+                    </button>
+                    <a href="{{ url_for('admin_user_activity') }}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-undo"></i> Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Activity Table -->
+        <div class="card card-dark p-3">
+            <h5 class="mb-3"><i class="fas fa-list"></i> Activity Log</h5>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Page/URL</th>
+                            <th>Details</th>
+                            <th>IP Address</th>
+                            <th>User Agent</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if activities %}
+                            {% for act in activities %}
+                            <tr>
+                                <td>{{ act['id'] }}</td>
+                                <td><span class="badge-user">{{ act['username'] }}</span></td>
+                                <td><code>{{ act['action'] }}</code></td>
+                                <td><small>{{ act['page_url'] or 'N/A' }}</small></td>
+                                <td><small>{{ act['details'] or '—' }}</small></td>
+                                <td><code>{{ act['ip_address'] or 'N/A' }}</code></td>
+                                <td><small style="max-width: 200px; display: block; overflow: hidden; text-overflow: ellipsis;">{{ act['user_agent'] or 'N/A' }}</small></td>
+                                <td>{{ act['created_at'] }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-3">
+                                    No user activity recorded yet.
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

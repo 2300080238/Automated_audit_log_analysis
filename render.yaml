@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: audit-log-app
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --log-file -
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+      - key: ADMIN_PASSWORD
+      - key: EMAIL_ADDRESS
+      - key: EMAIL_PASSWORD
+      - key: ADMIN_EMAIL
+      - key: ADMIN_PHONE
+      - key: PHONE_EMAIL
+      - key: GRAFANA_URL
+      - key: GRAFANA_API_KEY
+      - key: VPNAPI_KEY
+      - key: OFFHOURS_APPROVAL_ENABLED

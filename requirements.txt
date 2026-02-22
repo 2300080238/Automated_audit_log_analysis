@@ -1,0 +1,6 @@
+Flask
+requests
+python-dateutil
+numpy
+scikit-learn
+gunicorn

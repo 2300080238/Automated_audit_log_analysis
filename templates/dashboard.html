@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybersecurity Audit Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #1a1a2e;
+            --secondary-dark: #16213e;
+            --accent-blue: #0f3460;
+            --success: #00d4ff;
+            --warning: #ffd700;
+            --danger: #ff4757;
+            --light-bg: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 100%);
+            color: #e0e0e0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar-dark {
+            background: var(--accent-blue) !important;
+            border-bottom: 3px solid var(--success);
+            box-shadow: 0 4px 15px rgba(0, 212, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--success) !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-brand i {
+            font-size: 1.8rem;
+        }
+
+        /* Main Container */
+        .dashboard-container {
+            padding: 30px 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .dashboard-header {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .dashboard-title {
+            color: var(--success);
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .logout-btn:hover {
+            background: #ff3838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.4);
+            color: white;
+        }
+
+        /* KPI Cards */
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, var(--secondary-dark) 0%, #1e2d4a 100%);
+            border: 2px solid var(--accent-blue);
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--success);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .kpi-card:hover::before {
+            left: 100%;
+        }
+
+        .kpi-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--success);
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 8px;
+        }
+
+        .kpi-change {
+            font-size: 0.85rem;
+            color: var(--warning);
+        }
+
+        .kpi-change.up {
+            color: var(--success);
+        }
+
+        .kpi-change.down {
+            color: var(--danger);
+        }
+
+        /* Charts Container */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: linear-gradient(135deg, var(--secondary-dark) 0%, #1e2d4a 100%);
+            border: 2px solid var(--accent-blue);
+            border-radius: 10px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            border-color: var(--success);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .chart-title {
+            color: var(--success);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-title i {
+            color: var(--warning);
+        }
+
+        /* Tables */
+        .table-card {
+            background: linear-gradient(135deg, var(--secondary-dark) 0%, #1e2d4a 100%);
+            border: 2px solid var(--accent-blue);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .table-card h3 {
+            color: var(--success);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .table-dark {
+            background: transparent;
+            border-color: var(--accent-blue);
+        }
+
+        .table-dark thead th {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: var(--success);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .table-dark tbody td {
+            border-color: var(--accent-blue);
+            color: #ccc;
+            padding: 12px;
+        }
+
+        .table-dark tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        /* Risk Level Badges */
+        .badge-high {
+            background: var(--danger);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-medium {
+            background: var(--warning);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-low {
+            background: var(--success);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #27ae60;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-failed {
+            background: var(--danger);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-vpn { background: #9b59b6; color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: 600; }
+        .badge-proxy { background: #e67e22; color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: 600; }
+        .badge-tor { background: #2c3e50; color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: 600; }
+        .badge-relay { background: #16a085; color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.75rem; font-weight: 600; }
+        .badge-residential { color: #999; font-size: 0.75rem; }
+
+        /* Canvas styling */
+        canvas {
+            max-height: 300px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--secondary-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-blue);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--success);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-title {
+                font-size: 1.8rem;
+            }
+
+            .kpi-container {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--accent-blue);
+            border-radius: 50%;
+            border-top-color: var(--success);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand">
+                <i class="fas fa-shield-alt"></i>
+                Security Audit Dashboard
+            </span>
+            <div>
+                <a href="{{ url_for('admin_academics') }}" class="me-3 btn btn-sm btn-outline-light">
+                    <i class="fas fa-university"></i> Academics
+                </a>
+                <a href="{{ url_for('admin_user_activity') }}" class="me-3 btn btn-sm btn-outline-light">
+                    <i class="fas fa-user-clock"></i> User Activity
+                </a>
+                <a href="{{ url_for('blocked_ips') }}" class="me-3 btn btn-sm btn-outline-light">
+                    <i class="fas fa-ban"></i> Blocked IPs
+                </a>
+                <span class="me-3" style="color: #ccc;">Welcome, {{ admin_name }}</span>
+                <span class="me-3" style="color: #ccc;">
+                    <i class="fas fa-network-wired"></i>
+                    {{ country_flag(current_country_code) }} {{ current_ip }}
+                    {% if current_connection == 'vpn' %}
+                        <span class="badge-vpn">VPN</span>
+                    {% elif current_connection == 'proxy' %}
+                        <span class="badge-proxy">Proxy</span>
+                    {% elif current_connection == 'tor' %}
+                        <span class="badge-tor">Tor</span>
+                    {% elif current_connection == 'relay' %}
+                        <span class="badge-relay">Relay</span>
+                    {% endif %}
+                </span>
+                <a href="{{ url_for('logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% set cat, msg = messages[0] %}
+            <div class="alert {% if cat == 'success' %}alert-success{% elif cat == 'info' %}alert-info{% elif cat == 'error' %}alert-danger{% else %}alert-secondary{% endif %}">
+              <i class="fas fa-check-circle me-2"></i>{{ msg }}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <!-- Header -->
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">
+                <i class="fas fa-chart-line"></i> Security Analytics
+            </h1>
+            <div style="color: #999; font-size: 0.9rem;">
+                Last updated: <span id="last-updated">Loading...</span>
+            </div>
+        </div>
+
+        <!-- Filters + Export -->
+        <div class="table-card mb-4">
+            <form class="row g-2 align-items-end" method="get" action="{{ url_for('dashboard') }}">
+                <div class="col-md-2">
+                    <label class="form-label text-light">Username</label>
+                    <input type="text" name="username" class="form-control form-control-sm"
+                           placeholder="Search username"
+                           value="{{ request.args.get('username', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-light">IP Address</label>
+                    <input type="text" name="ip" class="form-control form-control-sm"
+                           placeholder="Search IP"
+                           value="{{ request.args.get('ip', '') }}">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-light">Status</label>
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option value="SUCCESS" {% if request.args.get('status') == 'SUCCESS' %}selected{% endif %}>SUCCESS</option>
+                        <option value="FAILED" {% if request.args.get('status') == 'FAILED' %}selected{% endif %}>FAILED</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-light">Risk</label>
+                    <select name="risk" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option value="HIGH" {% if request.args.get('risk') == 'HIGH' %}selected{% endif %}>HIGH</option>
+                        <option value="MEDIUM" {% if request.args.get('risk') == 'MEDIUM' %}selected{% endif %}>MEDIUM</option>
+                        <option value="LOW" {% if request.args.get('risk') == 'LOW' %}selected{% endif %}>LOW</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-light">Connection</label>
+                    <select name="connection_type" class="form-select form-select-sm">
+                        <option value="">All</option>
+                        <option value="vpn" {% if request.args.get('connection_type') == 'vpn' %}selected{% endif %}>VPN</option>
+                        <option value="proxy" {% if request.args.get('connection_type') == 'proxy' %}selected{% endif %}>Proxy</option>
+                        <option value="tor" {% if request.args.get('connection_type') == 'tor' %}selected{% endif %}>Tor</option>
+                        <option value="relay" {% if request.args.get('connection_type') == 'relay' %}selected{% endif %}>Relay</option>
+                    </select>
+                </div>
+                <div class="col-md-2 text-end">
+                    <button type="submit" class="btn btn-success btn-sm me-2">
+                        <i class="fas fa-filter"></i> Apply
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm me-2">
+                        <i class="fas fa-undo"></i> Clear
+                    </a>
+                    <a href="{{ url_for('export_audit_logs') }}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-file-export"></i> CSV
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-container">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-exclamation-circle"></i></div>
+                <div class="kpi-label">Incidents (24h)</div>
+                <div class="kpi-value" id="incidents-value">0</div>
+                <div class="kpi-change up">
+                    <i class="fas fa-arrow-up"></i> <span id="incidents-change">0</span>% from last 24h
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-virus"></i></div>
+                <div class="kpi-label">Security Incidents</div>
+                <div class="kpi-value" id="security-incidents-value">0</div>
+                <div class="kpi-change">
+                    <i class="fas fa-exclamation"></i> High Priority
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="kpi-label">Anomalies Detected</div>
+                <div class="kpi-value" id="anomalies-value">0</div>
+                <div class="kpi-change">
+                    <i class="fas fa-search"></i> This week
+                </div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fas fa-users"></i></div>
+                <div class="kpi-label">Risky Users</div>
+                <div class="kpi-value" id="risky-users-value">0</div>
+                <div class="kpi-change down">
+                    <i class="fas fa-arrow-down"></i> Failed attempts
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="charts-container">
+            <!-- Incidents Trend -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-chart-line"></i> Incidents Trend (7 Days)
+                </div>
+                <canvas id="incidentsChart"></canvas>
+            </div>
+
+            <!-- Risk Distribution -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <i class="fas fa-chart-pie"></i> Risk Level Distribution
+                </div>
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Risky Countries Table -->
+        <div class="table-card">
+            <h3><i class="fas fa-globe"></i> Top Risky Countries</h3>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-flag"></i> Country</th>
+                            <th><i class="fas fa-exclamation-triangle"></i> Incidents</th>
+                            <th><i class="fas fa-chart-bar"></i> Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="risky-countries-tbody">
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: #999;">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Audit Logs Table -->
+        <div class="table-card">
+            <h3><i class="fas fa-list"></i> Recent Audit Logs</h3>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>IP Address</th>
+                            <th>Country</th>
+                            <th>Connection</th>
+                            <th>Status</th>
+                            <th>Risk Level</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td><i class="fas fa-user"></i> {{ log['username'] }}</td>
+                            <td><code>{{ log['ip_address'] }}</code></td>
+                            <td>{{ log['country'] or 'Unknown' }}</td>
+                            <td>
+                                {% if log['connection_type'] == 'vpn' %}
+                                    <span class="badge-vpn"><i class="fas fa-network-wired"></i> VPN</span>
+                                {% elif log['connection_type'] == 'proxy' %}
+                                    <span class="badge-proxy"><i class="fas fa-server"></i> Proxy</span>
+                                {% elif log['connection_type'] == 'tor' %}
+                                    <span class="badge-tor"><i class="fas fa-user-secret"></i> Tor</span>
+                                {% elif log['connection_type'] == 'relay' %}
+                                    <span class="badge-relay"><i class="fas fa-shield-alt"></i> Relay</span>
+                                {% else %}
+                                    <span class="badge-residential">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log['status'] == 'SUCCESS' %}
+                                    <span class="badge-success"><i class="fas fa-check-circle"></i> SUCCESS</span>
+                                {% else %}
+                                    <span class="badge-failed"><i class="fas fa-times-circle"></i> FAILED</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log['risk_level'] == 'HIGH' %}
+                                    <span class="badge-high">HIGH</span>
+                                {% elif log['risk_level'] == 'MEDIUM' %}
+                                    <span class="badge-medium">MEDIUM</span>
+                                {% else %}
+                                    <span class="badge-low">LOW</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ log['time'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% if logs|length == 0 %}
+                <div style="text-align: center; color: #999; padding: 20px;">
+                    No audit logs found.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    
+    <script>
+        // Colors
+        const colors = {
+            danger: '#ff4757',
+            warning: '#ffd700',
+            success: '#00d4ff',
+            primary: '#0f3460',
+            light: '#f8f9fa'
+        };
+
+        // Fetch Analytics Data
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('/api/analytics');
+                if (!response.ok) throw new Error('Failed to fetch analytics');
+                
+                const data = await response.json();
+                updateKPIs(data);
+                updateCharts(data);
+                updateTables(data);
+                updateTimestamp();
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        function updateKPIs(data) {
+            document.getElementById('incidents-value').textContent = data.total_incidents;
+            document.getElementById('security-incidents-value').textContent = data.high_risk;
+            document.getElementById('anomalies-value').textContent = data.anomalies;
+            document.getElementById('risky-users-value').textContent = data.unique_ips;
+        }
+
+        function updateCharts(data) {
+            // Incidents Trend Chart
+            const incidentCtx = document.getElementById('incidentsChart').getContext('2d');
+            new Chart(incidentCtx, {
+                type: 'line',
+                data: {
+                    labels: data.daily_incidents.map(d => d.day),
+                    datasets: [{
+                        label: 'Incidents',
+                        data: data.daily_incidents.map(d => d.count),
+                        borderColor: colors.success,
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: colors.success,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ccc' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#999' }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#999' }
+                        }
+                    }
+                }
+            });
+
+            // Risk Distribution Chart
+            const riskCtx = document.getElementById('riskChart').getContext('2d');
+            new Chart(riskCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+                    datasets: [{
+                        data: [
+                            data.risk_distribution.HIGH,
+                            data.risk_distribution.MEDIUM,
+                            data.risk_distribution.LOW
+                        ],
+                        backgroundColor: [colors.danger, colors.warning, colors.success],
+                        borderColor: '#16213e',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ccc' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTables(data) {
+            const tbody = document.getElementById('risky-countries-tbody');
+            const total = data.risky_countries.reduce((sum, c) => sum + c.incidents, 0) || 1;
+            
+            if (data.risky_countries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #999;">No data available</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.risky_countries.map(country => `
+                <tr>
+                    <td><strong>${country.country}</strong></td>
+                    <td>${country.incidents}</td>
+                    <td>
+                        <div style="width: 100%; background: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden;">
+                            <div style="width: ${(country.incidents / total * 100)}%; background: ${colors.danger}; padding: 2px; text-align: center; font-size: 0.75rem;">
+                                ${Math.round((country.incidents / total * 100))}%
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateTimestamp() {
+            const now = new Date();
+            document.getElementById('last-updated').textContent = now.toLocaleString();
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnalytics();
+            // Refresh every 5 minutes
+            setInterval(loadAnalytics, 5 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>

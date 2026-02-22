@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Portal | Login</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Playfair Display for that classic/professional mix -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Global Theme (for consistent palette across the app) -->
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden; /* Prevent scrollbars during animations */
+        }
+
+        /* 
+         * BACKGROUND ANIMATION 
+         * Classic, slow-moving mesh gradient
+         */
+        .animated-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #334155, #0f172a);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 
+         * GLASS CARD STYLING 
+         */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Input Autofill Fix for dark mode */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover, 
+        input:-webkit-autofill:focus, 
+        input:-webkit-autofill:active{
+            -webkit-box-shadow: 0 0 0 30px #1e293b inset !important;
+            -webkit-text-fill-color: white !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        /* Custom Input Styling */
+        .custom-input {
+            transition: all 0.3s ease;
+        }
+        .custom-input:focus {
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Error Shake Animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .shake-element {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+    </style>
+</head>
+<body class="animated-bg h-screen w-full flex items-center justify-center relative">
+
+    <!-- Decorative Background Elements (Orbs) -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+    <div class="absolute top-1/3 right-1/4 w-96 h-96 bg-purple-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+
+    <!-- Main Card Container -->
+    <div id="login-card" class="glass-card w-full max-w-md p-8 md:p-10 rounded-2xl relative z-10 mx-4 opacity-0 transform translate-y-10">
+        
+        <!-- Header -->
+            <div class="text-center mb-6">
+            <div id="icon-wrapper" class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-500/10 mb-4 text-indigo-400 border border-indigo-500/20">
+                <!-- Shield Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+            </div>
+            <h1 class="font-serif text-3xl text-white tracking-wide mb-2">College Portal</h1>
+            <p class="text-slate-400 text-sm font-light">Choose your role and sign in to continue.</p>
+        </div>
+
+        <!-- Role Switch -->
+        <div class="flex items-center justify-center space-x-2 mb-6 text-xs font-medium text-slate-300">
+            <button type="button" id="admin-tab" class="px-3 py-1 rounded-full border border-indigo-500 bg-indigo-600 text-white">
+                Admin (Faculty)
+            </button>
+            <button type="button" id="user-tab" class="px-3 py-1 rounded-full border border-slate-600 text-slate-200">
+                Student
+            </button>
+        </div>
+
+        <!-- Flash Message (Error) -->
+        <!-- Jinja2 Logic preserved -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% set cat, msg = messages[0] %}
+            <div id="flash-msg" class="mb-6 p-3 rounded-lg text-sm flex items-center justify-center opacity-0
+              {% if cat == 'success' %} bg-emerald-500/10 border border-emerald-500/20 text-emerald-200 {% elif cat == 'info' %} bg-sky-500/10 border border-sky-500/20 text-sky-200 {% else %} bg-red-500/10 border border-red-500/20 text-red-200 {% endif %}">
+                {% if cat == 'success' %}
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 12.75l-2.25-2.25-1.5 1.5L9 15.75l9-9-1.5-1.5L9 12.75z"/>
+                  </svg>
+                {% elif cat == 'info' %}
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                  </svg>
+                {% else %}
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                {% endif %}
+                {{ msg }}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- Login Form -->
+        <form method="POST" class="space-y-6" id="login-form">
+            <input type="hidden" name="role" id="role" value="user">
+            
+            <!-- Username Field -->
+            <div class="input-group relative">
+                <label for="username" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1 ml-1">Username</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <input type="text" name="username" id="username" required 
+                        class="custom-input block w-full pl-10 pr-3 py-3 border border-slate-600 rounded-lg leading-5 bg-slate-800/50 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:bg-slate-800 sm:text-sm" 
+                        placeholder="Enter username">
+                </div>
+            </div>
+
+            <!-- Password Field -->
+            <div class="input-group relative">
+                <label for="password" class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1 ml-1">Password</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <input type="password" name="password" id="password" required 
+                        class="custom-input block w-full pl-10 pr-3 py-3 border border-slate-600 rounded-lg leading-5 bg-slate-800/50 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:bg-slate-800 sm:text-sm" 
+                        placeholder="••••••••">
+                </div>
+            </div>
+
+            <!-- Forgot / Register Links -->
+            <div class="flex items-center justify-between text-xs text-slate-400">
+                <a href="{{ url_for('forgot_password') }}" class="hover:text-indigo-400">Forgot password?</a>
+                <a id="register-link" href="{{ url_for('register') }}" class="hover:text-indigo-400">New student? Create account</a>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submit-btn" aria-label="Login" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300 overflow-hidden">
+                <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-white rounded-full group-hover:w-56 group-hover:h-56 opacity-10"></span>
+                <span class="relative flex items-center">
+                    Login
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </span>
+            </button>
+            <div class="mt-3">
+                <button type="submit" class="w-full py-3 px-4 text-sm font-semibold rounded-lg" style="background:#2563eb;color:white;border:none;">
+                    Login
+                </button>
+            </div>
+            <!-- Fallback for environments where JS alters layout or is disabled -->
+            <noscript>
+                <div style="margin-top:12px;">
+                    <button type="submit" style="width:100%; padding:12px; background:#2563eb; color:white; border-radius:8px; border:none; font-weight:600;">Login</button>
+                </div>
+            </noscript>
+        </form>
+
+        <!-- Footer -->
+        <div class="mt-8 text-center">
+            <p class="text-xs text-slate-500">
+                &copy; 2026 College Management Portal. All rights reserved.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // GSAP Timeline for Entrance
+            const tl = gsap.timeline();
+
+            // 1. Fade in the card container
+            tl.to("#login-card", {
+                duration: 1,
+                opacity: 1,
+                y: 0,
+                ease: "power3.out"
+            })
+            // 2. Stagger in the Icon, Title, and Subtitle
+            .from("#icon-wrapper", {
+                duration: 0.8,
+                scale: 0,
+                rotation: -180,
+                ease: "back.out(1.7)"
+            }, "-=0.6")
+            .from("h1, p", {
+                duration: 0.6,
+                y: 20,
+                opacity: 0,
+                stagger: 0.1,
+                ease: "power2.out"
+            }, "-=0.6")
+            // 3. Slide in Input Groups
+            .from(".input-group", {
+                duration: 0.8,
+                x: -30,
+                opacity: 0,
+                stagger: 0.15,
+                ease: "power2.out"
+            }, "-=0.4")
+            // 4. Pop in the Button
+            .from("#submit-btn", {
+                duration: 0.6,
+                scale: 0.9,
+                opacity: 0,
+                ease: "back.out(1.7)"
+            }, "-=0.4");
+
+            // Handle Flash Message Animation (if it exists)
+            const flashMsg = document.getElementById('flash-msg');
+            if (flashMsg) {
+                // Add shake class to the card
+                document.getElementById('login-card').classList.add('shake-element');
+                
+                // Animate flash message in
+                gsap.to(flashMsg, {
+                    duration: 0.5,
+                    opacity: 1,
+                    y: -10,
+                    ease: "power2.out",
+                    delay: 1 // Wait for main animation to finish
+                });
+
+                // Remove shake class after animation
+                setTimeout(() => {
+                    document.getElementById('login-card').classList.remove('shake-element');
+                }, 500);
+            }
+
+            // Interactive Input Focus Effects (GSAP)
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    gsap.to(input.parentElement.querySelector('svg'), {
+                        color: "#818cf8", // Indigo-400
+                        duration: 0.3
+                    });
+                });
+                input.addEventListener('blur', () => {
+                    gsap.to(input.parentElement.querySelector('svg'), {
+                        color: "#64748b", // Slate-500
+                        duration: 0.3
+                    });
+                });
+            });
+
+            // Simple role switcher (admin vs student)
+            const roleInput = document.getElementById('role');
+            const adminTab = document.getElementById('admin-tab');
+            const userTab = document.getElementById('user-tab');
+
+            const registerLink = document.getElementById('register-link');
+            function setRole(role) {
+                roleInput.value = role;
+                if (role === 'admin') {
+                    adminTab.classList.add('bg-indigo-600', 'border-indigo-500', 'text-white');
+                    adminTab.classList.remove('border-slate-600', 'text-slate-200');
+                    userTab.classList.remove('bg-indigo-600', 'border-indigo-500', 'text-white');
+                    userTab.classList.add('border-slate-600', 'text-slate-200');
+                    if (registerLink) registerLink.style.display = 'none';
+                } else {
+                    userTab.classList.add('bg-indigo-600', 'border-indigo-500', 'text-white');
+                    userTab.classList.remove('border-slate-600', 'text-slate-200');
+                    adminTab.classList.remove('bg-indigo-600', 'border-indigo-500', 'text-white');
+                    adminTab.classList.add('border-slate-600', 'text-slate-200');
+                    if (registerLink) registerLink.style.display = '';
+                }
+            }
+
+            adminTab.addEventListener('click', () => setRole('admin'));
+            userTab.addEventListener('click', () => setRole('user'));
+            // Initialize default state
+            setRole('user');
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | {{ username }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="theme-classic">
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand"><i class="fas fa-user"></i> {{ username }}</span>
+            <div>
+                <a href="{{ url_for('user_profile') }}" class="me-3 text-light"><i class="fas fa-id-card"></i> Profile</a>
+                <a href="{{ url_for('user_settings') }}" class="me-3 text-light"><i class="fas fa-cog"></i> Settings</a>
+                <a href="{{ url_for('user_courses') }}" class="me-3 text-light"><i class="fas fa-book"></i> Courses</a>
+                <a href="{{ url_for('user_fees') }}" class="me-3 text-light"><i class="fas fa-receipt"></i> Fees</a>
+                <a href="{{ url_for('user_logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container py-5">
+        <div class="mb-3 small text-muted">
+            <i class="fas fa-network-wired"></i>
+            Current IP: <span class="text-info">{{ session.get('login_ip') }}</span>
+            |
+            Location: <span class="text-info">{{ session.get('login_country') or 'Unknown' }} {% if session.get('login_country_code') %}({{ session.get('login_country_code') }}){% endif %}</span>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% set cat, msg = messages[0] %}
+            <div class="alert 
+              {% if cat == 'success' %}alert-success{% elif cat == 'info' %}alert-info{% elif cat == 'error' %}alert-danger{% else %}alert-secondary{% endif %}">
+              <i class="fas fa-check-circle me-2"></i>{{ msg }}
+            </div>
+          {% endif %}
+        {% endwith %}
+        <h2 class="mb-4 text-accent"><i class="fas fa-tachometer-alt"></i> Your Dashboard</h2>
+        <p class="text-muted">Welcome, <strong>{{ username }}</strong>.</p>
+
+        <!-- Top Cards: Student Info and Attendance -->
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <div class="card card-user p-4">
+                    <h5><i class="fas fa-user-graduate text-warning"></i> Student Info</h5>
+                    {% if student %}
+                    <p class="small mb-1"><strong>Name:</strong> {{ student['full_name'] }}</p>
+                    <p class="small mb-1"><strong>Department:</strong> {{ student['department'] }} | <strong>Year:</strong> {{ student['year'] }}</p>
+                    <p class="small mb-0"><strong>Section:</strong> {{ student['section'] }}</p>
+                    {% else %}
+                    <p class="text-muted small mb-0">No student info available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card card-user p-4">
+                    <h5><i class="fas fa-calendar-check text-warning"></i> Attendance</h5>
+                    <p class="small mb-2 text-info">Attendance Percentage</p>
+                    <div class="progress" style="height: 12px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ attendance_pct }}%" aria-valuenow="{{ attendance_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    {% set att_class = 'text-danger' if attendance_pct < 50 else ('text-warning' if attendance_pct < 75 else 'text-success') %}
+                    <p class="mt-2 mb-0 fw-bold {{ att_class }}">{{ attendance_pct }}%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timetable -->
+        <div class="row g-3 mt-2">
+            <div class="col-md-12">
+                <div class="card card-user p-4">
+                    <h5 class="mb-3"><i class="fas fa-table text-warning"></i> Weekly Timetable</h5>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Day</th>
+                                    <th>Sessions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in timetable %}
+                                <tr>
+                                    <td>{{ row.day }}</td>
+                                    <td>{{ ', '.join(row.slots) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Marks: Current and Last Sem -->
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <div class="card card-user p-4">
+                    <h5 class="mb-3"><i class="fas fa-book-open text-warning"></i> Current Semester Marks {% if current_sem %}<span class="text-muted">(Sem {{ current_sem }})</span>{% endif %}</h5>
+                    {% if marks_current and marks_current|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in marks_current %}
+                                <tr>
+                                    <td>{{ m.subject }}</td>
+                                    <td>{{ m.marks }}/{{ m.max }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">No marks published for current semester.</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card card-user p-4">
+                    <h5 class="mb-3"><i class="fas fa-archive text-warning"></i> Last Semester Marks {% if last_sem %}<span class="text-muted">(Sem {{ last_sem }})</span>{% endif %}</h5>
+                    {% if marks_last and marks_last|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in marks_last %}
+                                <tr>
+                                    <td>{{ m.subject }}</td>
+                                    <td>{{ m.marks }}/{{ m.max }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">No historical marks found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row g-3 mt-2">
+            <div class="col-md-6">
+                <a href="{{ url_for('user_courses') }}" class="card card-user p-4 d-block text-decoration-none text-reset">
+                    <h5 class="mb-1"><i class="fas fa-book text-warning"></i> Courses</h5>
+                    <p class="small mb-0">Register and view your semester courses.</p>
+                </a>
+            </div>
+            <div class="col-md-6">
+                <a href="{{ url_for('user_fees') }}" class="card card-user p-4 d-block text-decoration-none text-reset">
+                    <h5 class="mb-1"><i class="fas fa-wallet text-warning"></i> Fees</h5>
+                    <p class="small mb-0">Check fee status and pay this semester.</p>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
